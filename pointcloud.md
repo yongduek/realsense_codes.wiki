@@ -145,9 +145,9 @@ Depth processing function using `depth_to_points()` starts from line 319:
  13 /* Given a point in 3D space, compute the corresponding pixel coordinates in an image 
  14  * with no distortion or forward distortion coefficients produced by the same camera 
  15  */
- 16 static void rs2_project_point_to_pixel(float pixel[2], const struct rs2_intrinsics * intrin, const     float point[3])
+ 16 static void rs2_project_point_to_pixel(float pixel[2], const struct rs2_intrinsics * intrin, const float point[3])
  17 {
- 18     //assert(intrin->model != RS2_DISTORTION_INVERSE_BROWN_CONRADY); // Cannot project to an invers    e-distorted image
+ 18     //assert(intrin->model != RS2_DISTORTION_INVERSE_BROWN_CONRADY); // Cannot project to an inverse-distorted image
  19 
  20     float x = point[0] / point[2], y = point[1] / point[2];
  21 
@@ -180,11 +180,11 @@ Depth processing function using `depth_to_points()` starts from line 319:
 46 /* Given pixel coordinates and depth in an image with no distortion or inverse distortion 
  47  * coefficients, compute the corresponding point in 3D space relative to the same camera
  48  */
- 49 static void rs2_deproject_pixel_to_point(float point[3], const struct rs2_intrinsics * intrin, cons    t float pixel[2], float depth)
+ 49 static void rs2_deproject_pixel_to_point(float point[3], const struct rs2_intrinsics * intrin, const float pixel[2], float depth)
  50 {
- 51     assert(intrin->model != RS2_DISTORTION_MODIFIED_BROWN_CONRADY); // Cannot deproject from a forw    ard-distorted image
+ 51     assert(intrin->model != RS2_DISTORTION_MODIFIED_BROWN_CONRADY); // Cannot deproject from a forward-distorted image
  52     assert(intrin->model != RS2_DISTORTION_FTHETA); // Cannot deproject to an ftheta image
- 53     //assert(intrin->model != RS2_DISTORTION_BROWN_CONRADY); // Cannot deproject to an brown conrad    y model
+ 53     //assert(intrin->model != RS2_DISTORTION_BROWN_CONRADY); // Cannot deproject to an brown conrady model
  54 
  55     float x = (pixel[0] - intrin->ppx) / intrin->fx;
  56     float y = (pixel[1] - intrin->ppy) / intrin->fy;
@@ -204,12 +204,12 @@ Depth processing function using `depth_to_points()` starts from line 319:
 ```
 
 ```
- 71 /* Transform 3D coordinates relative to one sensor to 3D coordinates relative to another viewpoint     */
- 72 static void rs2_transform_point_to_point(float to_point[3], const struct rs2_extrinsics * extrin, c    onst float from_point[3])
+ 71 /* Transform 3D coordinates relative to one sensor to 3D coordinates relative to another viewpoint */
+ 72 static void rs2_transform_point_to_point(float to_point[3], const struct rs2_extrinsics * extrin, const float from_point[3])
  73 {
- 74     to_point[0] = extrin->rotation[0] * from_point[0] + extrin->rotation[3] * from_point[1] + extri    n->rotation[6] * from_point[2] + extrin->translation[0];
- 75     to_point[1] = extrin->rotation[1] * from_point[0] + extrin->rotation[4] * from_point[1] + extri    n->rotation[7] * from_point[2] + extrin->translation[1];
- 76     to_point[2] = extrin->rotation[2] * from_point[0] + extrin->rotation[5] * from_point[1] + extri    n->rotation[8] * from_point[2] + extrin->translation[2];
+ 74     to_point[0] = extrin->rotation[0] * from_point[0] + extrin->rotation[3] * from_point[1] + extrin->rotation[6] * from_point[2] + extrin->translation[0];
+ 75     to_point[1] = extrin->rotation[1] * from_point[0] + extrin->rotation[4] * from_point[1] + extrin->rotation[7] * from_point[2] + extrin->translation[1];
+ 76     to_point[2] = extrin->rotation[2] * from_point[0] + extrin->rotation[5] * from_point[1] + extrin->rotation[8] * from_point[2] + extrin->translation[2];
  77 }
 ```
 
@@ -217,7 +217,7 @@ Depth processing function using `depth_to_points()` starts from line 319:
  79 /* Calculate horizontal and vertical feild of view, based on video intrinsics */
  80 static void rs2_fov(const struct rs2_intrinsics * intrin, float to_fov[2])
  81 {
- 82     to_fov[0] = (atan2f(intrin->ppx + 0.5f, intrin->fx) + atan2f(intrin->width - (intrin->ppx + 0.5    f), intrin->fx)) * 57.2957795f;
- 83     to_fov[1] = (atan2f(intrin->ppy + 0.5f, intrin->fy) + atan2f(intrin->height - (intrin->ppy + 0.    5f), intrin->fy)) * 57.2957795f;
+ 82     to_fov[0] = (atan2f(intrin->ppx + 0.5f, intrin->fx) + atan2f(intrin->width - (intrin->ppx + 0.5f), intrin->fx)) * 57.2957795f;
+ 83     to_fov[1] = (atan2f(intrin->ppy + 0.5f, intrin->fy) + atan2f(intrin->height - (intrin->ppy + 0.5f), intrin->fy)) * 57.2957795f;
  84 }
 ```
