@@ -125,8 +125,32 @@ Depth processing function using `depth_to_points()` starts from line 319:
 374             };
 ```
 
-
-
+`depth_to_points()` are defined in `align.cpp`
+```
+ 28     const float3 * depth_to_points(uint8_t* image, const rs2_intrinsics &depth_intrinsics, const uint16_t * depth_image, float depth_scale)
+ 29     {
+ 30         deproject_depth(reinterpret_cast<float *>(image), depth_intrinsics, depth_image, [depth_scale](uint16_t z) { return depth_scale * z; });
+ 31 
+ 32         return reinterpret_cast<float3 *>(image);
+ 33     }
+```
+and `deproject_depth()` as well
+```
+ 15     template<class MAP_DEPTH> void deproject_depth(float * points, const rs2_intrinsics & intrin, const uint16_t * depth, MAP_DEPTH map_depth)
+ 16     {
+ 17         for (int y = 0; y<intrin.height; ++y)
+ 18         {
+ 19             for (int x = 0; x<intrin.width; ++x)
+ 20             {
+ 21                 const float pixel[] = { (float)x, (float)y };
+ 22                 rs2_deproject_pixel_to_point(points, &intrin, pixel, map_depth(*depth++));
+ 23                 points += 3;
+ 24             }
+ 25         }
+ 26     }
+```
+- Notice that `map_depth` is a lambda function.
+- When a 3D coordinate vector is computed, its depth should be multiplied by the `depth_scale` before further `deprojection` computation.
 
 #### `include/librealsense2/rsutil.h`
 ```
